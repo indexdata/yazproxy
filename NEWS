@@ -128,14 +128,14 @@ clients that are negotiate implicitly to UTF-8.
 
 --- 1.0.1 2005/05/27
 
-Fixed bug #355: Yaz proxy does not seem to load balance.
+Fixed bug #355: YAZ Proxy does not seem to load balance.
  
 --- 1.0 2005/03/14
 
 Added Support OPAC to XML conversion. Triggered by backendtype="opac"
 and marcxml="1" in syntax sections. See etc/voyager.xml for example.
 
-Option -X now makes it possible to stop YAZ proxy by sending
+Option -X now makes it possible to stop YAZ Proxy by sending
 "stop" as PROXY target (in init). This used to be debug code in a
 #if 0 .. #endif section.
 
@@ -185,16 +185,16 @@ New config attribute "backendtype" for syntax element which specifies
 record syntax to be transmitted to backend. This allows proxy to
 offer a record syntax different from that offered by backend.
 
-YAZ proxy no longer transmits element set name to backend target when
+YAZ Proxy no longer transmits element set name to backend target when
 doing schema conversions. It just gets unset instead (it's optional).
 
 Use YAZ_DOC macro to setup documentation. Added yaz.m4.
 
 --- 0.8 2004/04/23
 
-YAZ proxy control script renamed from yaz-proxy.sh to yazproxyctl.sh.
+YAZ Proxy control script renamed from yaz-proxy.sh to yazproxyctl.sh.
 
-YAZ proxy executable renamed from yaz-proxy to yaz-proxy.
+YAZ Proxy executable renamed from yaz-proxy to yaz-proxy.
 
-Older versions of YAZ proxy was part of YAZ++. We've split the
-YAZ proxy into a separate project.
+Older versions of YAZ Proxy was part of YAZ++. We've split the
+YAZ Proxy into a separate project.

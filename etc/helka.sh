@@ -1,5 +1,5 @@
 #!/bin/sh
-# YAZ proxy start/stop init.d script.
+# YAZ Proxy start/stop init.d script.
 
 # Config/DB
 DB=helka
@@ -35,7 +35,7 @@ fi
 
 # Name, Description (not essential)
 NAME=yazproxy
-DESC="YAZ proxy $DB"
+DESC="YAZ Proxy $DB"
 
 test -d $DIR || exit 0
 test -f $DAEMON || exit 0

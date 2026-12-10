@@ -1,5 +1,6 @@
-# Copyright (C) 1998-2011 Index Data
-# All rights reserved.
+# This file is part of YAZ Proxy.
+# Copyright (C) Index Data
+# See the file LICENSE for details.
 
 ###########################################################
 ############### Parameters 
