@@ -30,6 +30,7 @@
   <arg choice="opt">-v <replaceable>level</replaceable></arg>
   <arg choice="opt">-V</arg>
   <arg choice="opt">-X</arg>
+  <arg choice="opt">--validate</arg>
   <arg choice="req"><replaceable>host</replaceable>:<replaceable>port</replaceable></arg>
  </cmdsynopsis>
 </refsynopsisdiv>
@@ -166,6 +167,16 @@
      not fork itself, thus any violations becomes fatal. Useful if
      you run <command>yazproxy</command> inside <application>gdb</application>.
      Don't run this in production.
+    </para></listitem>
+  </varlistentry>
+  <varlistentry><term>--validate</term>
+   <listitem><para>
+     Enables validation of database names in Z39.50 search requests.
+     Each database name must match the <literal>database</literal>
+     attribute of the configured default target. Requests for other
+     databases are rejected with an access-denied diagnostic.
+     Database validation is disabled by default. This option requires
+     a configuration file supplied with <literal>-c</literal>.
     </para></listitem>
   </varlistentry>
  </variablelist>
