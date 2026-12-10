@@ -30,6 +30,7 @@
 #include <yaz/marcdisp.h>
 #include <yaz/yaz-iconv.h>
 #include <yaz/log.h>
+#include <yaz/snprintf.h>
 #include <yaz/diagbib1.h>
 #include "proxyp.h"
 #include <yaz/pquery.h>
@@ -431,11 +432,11 @@ IPDU_Observer *Yaz_Proxy::sessionNotify(IPDU_Observable
         peername = "nullpeer";
 
     if (m_log_mask & PROXY_LOG_IP_CLIENT)
-        sprintf(session_str, "%ld:%d %.80s %d ",
-                (long) time(0), m_session_no, peername, 0);
+        yaz_snprintf(session_str, sizeof(session_str), "%ld:%d %.80s %d ",
+                     (long) time(0), m_session_no, peername, 0);
     else
-        sprintf(session_str, "%ld:%d %d ",
-                (long) time(0), m_session_no, 0);
+        yaz_snprintf(session_str, sizeof(session_str), "%ld:%d %d ",
+                     (long) time(0), m_session_no, 0);
     m_session_no++;
 
     yaz_log(YLOG_LOG, "%sNew session %s", session_str, peername);
@@ -1247,7 +1248,7 @@ static void yazproxy_mk_sru_surrogate(ODR o, Z_SRW_record *record, int pos,
                           int code, const char *details)
 {
     const char *message = yaz_diag_srw_str(code);
-    int len = 200;
+    size_t len = 200;
     if (message)
         len += strlen(message);
     if (details)
@@ -1255,17 +1256,20 @@ static void yazproxy_mk_sru_surrogate(ODR o, Z_SRW_record *record, int pos,
 
     record->recordData_buf = (char *) odr_malloc(o, len);
 
-    sprintf(record->recordData_buf, "<diagnostic "
-            "xmlns=\"http://www.loc.gov/zing/srw/diagnostic/\">\n"
-            " <uri>info:srw/diagnostic/1/%d</uri>\n", code);
+    yaz_snprintf(record->recordData_buf, len, "<diagnostic "
+                 "xmlns=\"http://www.loc.gov/zing/srw/diagnostic/\">\n"
+                 " <uri>info:srw/diagnostic/1/%d</uri>\n", code);
     if (details)
-        sprintf(record->recordData_buf + strlen(record->recordData_buf),
-                " <details>%s</details>\n", details);
+        yaz_snprintf(record->recordData_buf + strlen(record->recordData_buf),
+                     len - strlen(record->recordData_buf),
+                     " <details>%s</details>\n", details);
     if (message)
-        sprintf(record->recordData_buf + strlen(record->recordData_buf),
-                " <message>%s</message>\n", message);
-    sprintf(record->recordData_buf + strlen(record->recordData_buf),
-            "</diagnostic>\n");
+        yaz_snprintf(record->recordData_buf + strlen(record->recordData_buf),
+                     len - strlen(record->recordData_buf),
+                     " <message>%s</message>\n", message);
+    yaz_snprintf(record->recordData_buf + strlen(record->recordData_buf),
+                 len - strlen(record->recordData_buf),
+                 "</diagnostic>\n");
     record->recordData_len = strlen(record->recordData_buf);
     record->recordPosition = odr_intdup(o, pos);
     record->recordSchema = odr_strdup(o, "info:srw/schema/1/diagnostics-v1.1");
@@ -2004,7 +2008,8 @@ void Yaz_Proxy::inc_request_no()
     while (*cp && *cp != ' ')
         cp--;
     if (*cp)
-        sprintf(cp+1, "%d ", m_request_no);
+        yaz_snprintf(cp + 1, sizeof(m_session_str) - (cp + 1 - m_session_str),
+                     "%d ", m_request_no);
 }
 
 void Yaz_Proxy::recv_GDU(Z_GDU *apdu, int len)
@@ -2066,17 +2071,19 @@ void Yaz_Proxy::HTTP_Forwarded(Z_GDU *z_gdu)
         if (x_forwarded_for)
         {
             xfree(m_peername);
-            m_peername = (char*) xmalloc(strlen(x_forwarded_for)+5);
-            sprintf(m_peername, "tcp:%s", x_forwarded_for);
+            size_t peername_size = strlen(x_forwarded_for) + 5;
+            m_peername = (char*) xmalloc(peername_size);
+            yaz_snprintf(m_peername, peername_size, "tcp:%s", x_forwarded_for);
 
             yaz_log(YLOG_LOG, "%sHTTP Forwarded from %s", m_session_str,
                     m_peername);
             if (m_log_mask & PROXY_LOG_IP_CLIENT)
-                sprintf(m_session_str, "%ld:%d %.80s %d ",
-                        (long) time(0), m_session_no, m_peername, m_request_no);
+                yaz_snprintf(m_session_str, sizeof(m_session_str),
+                             "%ld:%d %.80s %d ", (long) time(0), m_session_no,
+                             m_peername, m_request_no);
             else
-                sprintf(m_session_str, "%ld:%d %d ",
-                        (long) time(0), m_session_no, m_request_no);
+                yaz_snprintf(m_session_str, sizeof(m_session_str), "%ld:%d %d ",
+                             (long) time(0), m_session_no, m_request_no);
         }
     }
 }
