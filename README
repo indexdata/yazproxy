@@ -1,9 +1,9 @@
-YAZ proxy - A Z39.50/SRU proxy.
+YAZ Proxy - A Z39.50/SRU proxy.
 
 Introduction
 ------------
 
-YAZ proxy is a powerful general purpose Z39.50/SRU proxy.
+YAZ Proxy is a powerful general purpose Z39.50/SRU proxy.
 The proxy application and development library is covered by the
 GPL - see LICENSE for details.
 
@@ -16,12 +16,12 @@ You can also read it online at http://www.indexdata.dk/yazproxy/
 Overview
 --------
 
-YAZ proxy builds a programmers' library libyazproxy.lib and a
+YAZ Proxy builds a programmers' library libyazproxy.lib and a
 proxy application.
 
-Directory structure of the YAZ++ package:
+Directory structure of the YAZ Proxy package:
 
-  -- src (YAZ proxy library and application)
+  -- src (YAZ Proxy library and application)
   -- include/yazproxy (C++ headers for proxy) 
   -- win (Windows build files)
   -- doc (DocBook-format documentation)

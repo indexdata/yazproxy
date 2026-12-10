@@ -1,4 +1,4 @@
-dnl This file is part of YAZ proxy
+dnl This file is part of YAZ Proxy
 dnl See the file LICENSE for details.
 AC_PREREQ([2.69])
 AC_INIT([yazproxy],[m4_esyscmd([. ./IDMETA; printf $VERSION])],[info@indexdata.com])

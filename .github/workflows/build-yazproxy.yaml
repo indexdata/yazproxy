@@ -1,5 +1,5 @@
 # Build shared libraries with GCC and test the archive with Clang.
-name: Build yazproxy on Ubuntu
+name: Build YAZ Proxy on Ubuntu
 
 on:
   push:
@@ -77,7 +77,7 @@ jobs:
         working-directory: yazpp
         run: make -j4
 
-      - name: Run buildconf for yazproxy
+      - name: Run buildconf for YAZ Proxy
         run: ./buildconf.sh
 
       - name: Configure shared libraries with GCC

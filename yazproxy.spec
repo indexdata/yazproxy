@@ -1,5 +1,5 @@
 %define idmetaversion %(. ./IDMETA; echo $VERSION)
-Summary: yazproxy
+Summary: YAZ Proxy application
 Name: yazproxy
 Version: %{idmetaversion}
 Release: 1indexdata
@@ -29,7 +29,7 @@ Group: Development/Libraries
 Requires: libyazproxy2 = %{version}, libyazpp7-devel
 
 %description -n libyazproxy2-devel
-Development libraries and include files for the YAZ proxy.
+Development libraries and include files for the YAZ Proxy.
 
 %prep
 %setup

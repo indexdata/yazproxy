@@ -218,7 +218,7 @@ in the proxy config.
 
 1.2 Attribute 1=12 seems to work - unlike the Voyager target at LoC.
 
-Solution: ensure that yazproxy accepts this attribute now that it seems
+Solution: ensure that YAZ Proxy accepts this attribute now that it seems
 to work.
 
 1.3 All attributes are accepted by the Server. The appropriate behavior is
@@ -246,7 +246,7 @@ Solution: No special precaution to limits/bandwidth needs to be taken.
 a diagnostic when a client presents a record at a position out of the
 range of a result set.
 
-Solution: The yazproxy automatically deals with this fault.
+Solution: YAZ Proxy automatically deals with this fault.
 
 2. List of targets:
 

@@ -49,7 +49,7 @@ Package: yazproxy-doc
 Section: doc
 Architecture: all
 Description: YAZ Proxy documentation
- YAZ proxy is a daemon that accepts Z39.50/SRW/SRU incoming requests and
+ YAZ Proxy is a daemon that accepts Z39.50/SRW/SRU incoming requests and
  converts them to Z39.50 client requests. The proxy has several facilities
  to optimize performance and tries to reduce the commnication with the
  backend server.

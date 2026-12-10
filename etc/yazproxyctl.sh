@@ -1,5 +1,5 @@
 #!/bin/sh
-# YAZ proxy start/stop init.d script.
+# YAZ Proxy start/stop init.d script.
 #
 PATH=/usr/local/bin:/bin:/usr/bin
 export PATH
@@ -33,7 +33,7 @@ fi
 
 # Name, Description (not essential)
 NAME=yazproxy
-DESC="YAZ proxy"
+DESC="YAZ Proxy"
 
 test -d $DIR || exit 0
 test -f $DAEMON || exit 0
