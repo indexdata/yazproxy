@@ -3,7 +3,7 @@
  * See the file LICENSE for details.
  */
 
-#ifdef WIN32
+#ifdef _WIN32
 #define HAVE_SYS_STAT_H 1
 #define HAVE_SYS_TYPES_H 1
 #endif
@@ -47,7 +47,7 @@
 
 using namespace yazpp_1;
 
-#ifdef WIN32
+#ifdef _WIN32
 #define strncasecmp _strnicmp
 #endif
 
@@ -4213,8 +4213,7 @@ void Yaz_ProxyClient::recv_Z_PDU(Z_APDU *apdu, int len)
 
 void Yaz_Proxy::low_socket_close()
 {
-#if WIN32
-#else
+#ifndef _WIN32
     int i;
     for (i = 0; i<NO_SPARE_SOLARIS_FD; i++)
         if  (m_lo_fd[i] >= 0)
@@ -4224,8 +4223,7 @@ void Yaz_Proxy::low_socket_close()
 
 void Yaz_Proxy::low_socket_open()
 {
-#if WIN32
-#else
+#ifndef _WIN32
     int i;
     for (i = 0; i<NO_SPARE_SOLARIS_FD; i++)
         m_lo_fd[i] = open("/dev/null", O_RDONLY);
