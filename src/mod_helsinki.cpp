@@ -157,15 +157,11 @@ int my_authenticate(void *user_handle,
         if (!f)
         {
             yaz_log(YLOG_WARN, "Authentication: could not open ip authentication file %s", ip_file);
-                return YAZPROXY_RET_PERM;
+            return YAZPROXY_RET_PERM;
         }
-        while (!feof(f))
+        char line[255];
+        while (fgets(line, sizeof(line), f))
         {
-            char line[255];
-            *line = '\0';
-            fgets(line, 254, f);
-            line[254] = '\0';
-
             // Remove comments
             char *comment_pos = strchr(line, '#');
             if (comment_pos)
@@ -190,7 +186,7 @@ int my_authenticate(void *user_handle,
     if (!user || !password || !*user_file)
     {
         yaz_log(YLOG_LOG, "Authentication: anonymous authentication failed");
-            return YAZPROXY_RET_PERM;
+        return YAZPROXY_RET_PERM;
     }
 
     time_t current_time;
@@ -205,23 +201,22 @@ int my_authenticate(void *user_handle,
     if (!f)
     {
         yaz_log(YLOG_WARN, "Authentication: could not open user authentication file %s", user_file);
-            return YAZPROXY_RET_PERM;
+        return YAZPROXY_RET_PERM;
     }
-    while (!feof(f))
+    char line[255];
+    while (fgets(line, sizeof(line), f))
     {
-        char line[255];
-        *line = '\0';
-        fgets(line, 254, f);
-        line[254] = '\0';
         char *p = strchr(line, '\n');
-        if (p) *p = '\0';
+        if (p)
+            *p = '\0';
 
         char f_user[255], f_password[255], f_expiry[255];
-        *f_user = '\0';
-        *f_password = '\0';
         *f_expiry = '\0';
-        sscanf(line, "%254[^:]:%254[^:]:%254s", f_user, f_password, f_expiry);
-
+        if (sscanf(line, "%254[^:]:%254[^:]:%254s", f_user, f_password, f_expiry) < 2)
+        {
+            yaz_log(YLOG_WARN, "Authentication: missing user and password %s", user_file);
+            break;
+        }
         if (strcmp(user, f_user) == 0 && strcmp(password, f_password) == 0 && (!*f_expiry || strcmp(current_date, f_expiry) <= 0))
         {
             status = YAZPROXY_RET_OK;
