@@ -663,7 +663,12 @@ Yaz_ProxyClient *Yaz_Proxy::get_client(Z_APDU *apdu, const char *cookie,
                 {
                     yaz_log(YLOG_LOG, "%s REOPEN target=%s", m_session_str,
                              c->get_hostname());
-                    c->close();
+                    // Do not call c->close() here: it calls failNotify
+                    // synchronously, which may delete c (and its
+                    // server). It also marks the association dead so
+                    // the reconnected session would be shut down
+                    // again. c->client() below closes the old
+                    // connection without notification.
                     c->m_init_flag = 0;
 
                     c->m_last_ok = 0;
@@ -675,6 +680,9 @@ Yaz_ProxyClient *Yaz_Proxy::get_client(Z_APDU *apdu, const char *cookie,
                     c->m_target_idletime = m_target_idletime;
                     if (c->client(m_proxyTarget))
                     {
+                        // c may still be owned by a server session
+                        if (c->m_server)
+                            c->m_server->m_client = 0;
                         delete c;
                         return 0;
                     }
