@@ -7,21 +7,50 @@
 
 DEBUG=0   # 0 for release, 1 for debug
 
+# Target architecture: x86 or x64 (as in YAZ's win/makefile)
+!IFNDEF BARCH
+!IFDEF VSCMD_ARG_TGT_ARCH
+BARCH = $(VSCMD_ARG_TGT_ARCH)
+!ELSE
+BARCH = x64
+!ENDIF
+!ENDIF
+
 # YAZ and YAZ++
 YAZ_DIR=..\..\yaz
 YAZPP_DIR=..\..\yazpp
 
-# iconv charcter conversion utility
-HAVE_ICONV=0
-ICONV_DIR=\iconv-1.9.2.win32
+# iconv character conversion utility (vcpkg package: libiconv)
+HAVE_ICONV=1
+ICONV_DIR=c:\vcpkg\installed\$(BARCH)-windows
 
 # libxslt
 HAVE_LIBXSLT=1
-LIBXSLT_DIR=\libxslt-1.1.28.win32
+LIBXSLT_DIR=c:\vcpkg\installed\$(BARCH)-windows
 
 # libxml2 (used by libxslt)
 HAVE_LIBXML2=1
-LIBXML2_DIR=\libxml2-2.9.2.win32
+LIBXML2_DIR=c:\vcpkg\installed\$(BARCH)-windows
+
+!if $(DEBUG)
+VCPKG_CONFIG=debug
+ZLIB_DLL=zd.dll
+!else
+VCPKG_CONFIG=.
+# Zlib 1.4 uses libz.dll with MSVC; older vcpkg versions used z.dll.
+!if exist("$(LIBXML2_DIR)\bin\libz.dll")
+ZLIB_DLL=libz.dll
+!else
+ZLIB_DLL=z.dll
+!endif
+!endif
+
+ICONV_LIBPATH=$(ICONV_DIR)\$(VCPKG_CONFIG)\lib
+ICONV_BINPATH=$(ICONV_DIR)\$(VCPKG_CONFIG)\bin
+LIBXML2_LIBPATH=$(LIBXML2_DIR)\$(VCPKG_CONFIG)\lib
+LIBXML2_BINPATH=$(LIBXML2_DIR)\$(VCPKG_CONFIG)\bin
+LIBXSLT_LIBPATH=$(LIBXSLT_DIR)\$(VCPKG_CONFIG)\lib
+LIBXSLT_BINPATH=$(LIBXSLT_DIR)\$(VCPKG_CONFIG)\bin
 
 default: all
 
@@ -36,8 +65,8 @@ nsishelp:
 	$(NSIS)
 
 # The current directory is supposed to be something like
-# ..../yaz/win, everything is relative to that
-ROOTDIR=..   # The home of yaz++
+# ..../yazproxy/win, everything is relative to that
+ROOTDIR=..   # The home of YAZ proxy
 
 INCLDIR=$(ROOTDIR)\include  # our includes
 LIBDIR=$(ROOTDIR)\lib       # We produce .lib, .exp etc there
@@ -75,7 +104,7 @@ YAZPPD=yazpp6
 
 # YAZ includes & libs
 YAZ_LIB="$(YAZ_DIR)\lib\$(YAZD).lib"
-YAZ_DEF=/DYAZ_HAVE_XML2=1 /DYAZ_USE_NEW_LOG=1 /I"$(YAZ_DIR)\include"
+YAZ_DEF=/DYAZ_HAVE_XML2=1 /DYAZ_USE_NEW_LOG=1 /I"$(YAZ_DIR)\src"
 
 # Copy yaz.dll to our bin
 yaz: $(BINDIR)\$(YAZD).dll
@@ -96,11 +125,11 @@ ICONV_DEF= \
   /D HAVE_ICONV_H=1 \
   /I"$(ICONV_DIR)\include"
 ICONV_LIB= \
-  "$(ICONV_DIR)\lib\iconv.lib"
-iconv: $(BINDIR)\iconv.dll
+  "$(ICONV_LIBPATH)\iconv.lib"
+iconv: $(BINDIR)\iconv-2.dll
 
-$(BINDIR)\iconv.dll:
-  copy "$(ICONV_DIR)\bin\iconv.dll" $(BINDIR)
+$(BINDIR)\iconv-2.dll:
+  copy "$(ICONV_BINPATH)\iconv-2.dll" $(BINDIR)
 !else
 ICONV_DEF= \
   /D HAVE_ICONV_H=0
@@ -110,12 +139,16 @@ iconv:
 !endif
 
 !if $(HAVE_LIBXML2)
-LIBXML2_LIB="$(LIBXML2_DIR)\lib\libxml2.lib"
-LIBXML2_DEF=/D HAVE_XML2=1 /I"$(LIBXML2_DIR)\include"
-libxml2: $(BINDIR)\libxml2.dll
+LIBXML2_LIB="$(LIBXML2_LIBPATH)\libxml2.lib"
+LIBXML2_DEF=/D HAVE_XML2=1 /I"$(LIBXML2_DIR)\include\libxml2"
+libxml2: $(BINDIR)\libxml2.dll $(BINDIR)\$(ZLIB_DLL)
+
+$(BINDIR)\$(ZLIB_DLL): "$(LIBXML2_BINPATH)\$(ZLIB_DLL)"
+  copy "$(LIBXML2_BINPATH)\$(ZLIB_DLL)" $(BINDIR)
 
 $(BINDIR)\libxml2.dll:
-  copy "$(LIBXML2_DIR)\bin\libxml2.dll" $(BINDIR)
+  copy "$(LIBXML2_BINPATH)\iconv-2.dll" $(BINDIR)
+  copy "$(LIBXML2_BINPATH)\libxml2.dll" $(BINDIR)
 !else
 LIBXML2_LIB=
 LIBXML2_DEF=/D HAVE_XML2=0
@@ -124,12 +157,12 @@ libxml2:
 !endif
 
 !if $(HAVE_LIBXSLT)
-LIBXSLT_LIB="$(LIBXSLT_DIR)\lib\libxslt.lib"
+LIBXSLT_LIB="$(LIBXSLT_LIBPATH)\libxslt.lib"
 LIBXSLT_DEF=/D YAZ_HAVE_XSLT=1 /I"$(LIBXSLT_DIR)\include"
 libxslt: $(BINDIR)\libxslt.dll
 
 $(BINDIR)\libxslt.dll:
-  copy "$(LIBXSLT_DIR)\bin\libxslt.dll" $(BINDIR)
+  copy "$(LIBXSLT_BINPATH)\libxslt.dll" $(BINDIR)
 
 !else
 LIBXSLT_LIB=
@@ -144,7 +177,7 @@ libxslt:
 # (if you set things up right!)
 
 COMMON_C_OPTIONS=          \
-  /nologo /W3 /EHsc /FD /c \
+  /nologo /W3 /EHsc /c \
   /D "_CRT_SECURE_NO_DEPRECATE" \
   $(ICONV_DEF)             \
   $(YAZ_DEF)               \
@@ -154,7 +187,6 @@ COMMON_C_OPTIONS=          \
   /D "_WINDOWS"            \
   /D "WIN32"               \
   /D "HAVE_WCHAR_H=1"      \
-  /FR"$(OBJDIR)\\"         \
   /Fo"$(OBJDIR)\\"         \
   /Fd"$(OBJDIR)\\" 
 
@@ -163,7 +195,7 @@ COMMON_C_INCLUDES= \
 
 DEBUG_C_OPTIONS=  \
   /D "_DEBUG"      \
-  /MDd  /Od /Zi /Gm
+  /MDd /Od /Zi
 
 RELEASE_C_OPTIONS=  \
   /D "NDEBUG"        \
@@ -171,16 +203,13 @@ RELEASE_C_OPTIONS=  \
 
 # /W3  = warning level
 # /EHsc= Enable exception handling
-# /FD  = Generate file dependencies (what ever they are)
 # /c   = compile without linking
-# /FR  = Generate browse info (.sbr file that gets combined into .bsc)
 # /Fo  = object file name (or at least path)
 # /Fd  = debug database name (or path)
 # /MD  = Runtime library: Multithread DLL
 # /MDd = Runtime library: Multithread DLL (debug)
 # /Od  = Disable optimising (debug)
 # /O2  = Optimize for speed
-# /Gm  = Minimal rebuild (some cpp class stuff)
 # /Zi  = Program database for debuggers
 # /ZI  = Pgm database with special "edit&continue" stuff - not available in C5
 

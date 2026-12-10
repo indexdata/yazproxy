@@ -152,159 +152,107 @@
   <section id="windows">
    <title>Building on Windows</title>
    <para>
-    YAZ++ is shipped with "makefiles" for the NMAKE tool that comes
-    with <ulink url="&url.vstudio;">
-     Microsoft Visual Studio</ulink>.
-    Version 6 and .NET has been tested. We expect that YAZ++ compiles
-    with version 5 as well.
+    YAZ proxy is shipped with a makefile for the NMAKE tool that comes
+    with <ulink url="&url.vstudio;">Microsoft Visual Studio</ulink>.
+    Visual Studio 2022 and Visual Studio 2026 have been tested.
+    Install the Desktop development with C++ workload, including a
+    Windows SDK.
    </para>
    <note>
     <para>
      The YAZ proxy has never been used in production on Windows. Although
-     it compiles and runs, doesn't mean it scale on that platform.
-     Furthermore the
-     YAZ proxy currently doesn't run as a Service - only as a Console
-     application.
+     it compiles and runs, its scalability on that platform is untested.
+     The YAZ proxy runs as a console application, rather than a Windows
+     service.
     </para>
    </note>
    <para>
-    Start a command prompt and switch the sub directory
-    <filename>WIN</filename> where the file <filename>makefile</filename>
-    is located. Customize the installation by editing the
-    <filename>makefile</filename> file (for example by using notepad).
-    
-    The following summarizes the most important settings in that file:
-    
+    Install <ulink url="https://vcpkg.io/">vcpkg</ulink> and the required
+    libraries. For an x64 build with vcpkg in
+    <filename>C:\vcpkg</filename>, run:
+    <screen>
+     C:\vcpkg\vcpkg.exe install libxml2 libxslt libiconv icu libstemmer --triplet x64-windows
+    </screen>
+    Build YAZ and YAZ++ first, following their Windows build instructions.
+    Use the same architecture and debug or release configuration for all
+    three projects. By default, the makefile expects sibling source
+    directories named <filename>yaz</filename>, <filename>yazpp</filename>,
+    and <filename>yazproxy</filename>.
+   </para>
+   <para>
+    Open an x64 Native Tools Command Prompt for Visual Studio and change
+    to the YAZ proxy <filename>win</filename> directory. The following
+    settings in <filename>win/makefile</filename> can be edited or
+    overridden on the NMAKE command line:
     <variablelist>
      <varlistentry><term><literal>DEBUG</literal></term>
       <listitem><para>
-	If set to 1, the software is
-	compiled with debugging libraries (code generation is
-	multi-threaded debug DLL).
-	If set to 0, the software is compiled with release libraries
-	(code generation is multi-threaded DLL).
+        Set to 0 for release libraries and the multithreaded DLL runtime
+        (the default), or 1 for debug libraries and the debug DLL runtime.
        </para></listitem>
      </varlistentry>
-
-     <varlistentry><term><literal>YAZ_DIR</literal></term>
+     <varlistentry><term><literal>BARCH</literal></term>
       <listitem><para>
-	This must be set to the home of the YAZ source directory.
+        Target architecture, either <literal>x64</literal> or
+        <literal>x86</literal>. Defaults to the architecture of the
+        Visual Studio command prompt, or x64 if it is not defined.
+        Use a matching Native Tools Command Prompt and vcpkg triplet.
        </para></listitem>
      </varlistentry>
-
-     <varlistentry><term><literal>YAZPP_DIR</literal></term>
+     <varlistentry><term><literal>YAZ_DIR</literal>,
+       <literal>YAZPP_DIR</literal></term>
       <listitem><para>
-	This must be set to the home of the YAZ++ source directory.
+        Paths to the built YAZ and YAZ++ source directories. Defaults are
+        <filename>..\..\yaz</filename> and
+        <filename>..\..\yazpp</filename>, relative to
+        <filename>win</filename>.
        </para></listitem>
      </varlistentry>
-
-     <varlistentry>
-      <term><literal>HAVE_XSLT</literal>,
-       <literal>LIBXSLT_DIR</literal></term>
-      <listitem>
-       <para>
-	If <literal>HAVE_LIBXSLT</literal> is set to 1, the proxy is compiled
-	with XSLT and XML support. In this configuration, set 
-	<literal>LIBXSLT_DIR</literal> to the 
-	<ulink url="&url.libxslt;">libXSLT</ulink> source
-	directory.
-       </para>
-       
-       <note>
-	<para>
-	 If you enable libXSLT you have to enable libxml2 and its
-	 sub components zlib and iconv as well.
-	</para>
-       </note>
-       
-       <para>
-	Windows versions of libXSLT, libxml2, zlib and iconv can be found
-	<ulink url="&url.libxml2.download.windows;">
-	 here</ulink>.
-       </para>
-      </listitem>
-     </varlistentry>
-
-     <varlistentry>
-      <term><literal>HAVE_ICONV</literal>,
-       <literal>ICONV_DIR</literal></term>
+     <varlistentry><term><literal>ICONV_DIR</literal>,
+       <literal>LIBXML2_DIR</literal>, <literal>LIBXSLT_DIR</literal></term>
       <listitem><para>
-	If <literal>HAVE_ICONV</literal> is set to 1, the proxy is
-	compiled with iconv support. In this configuration, set 
-	<literal>ICONV_DIR</literal> to the iconv source directory.
+        vcpkg installation prefixes, all defaulting to
+        <filename>C:\vcpkg\installed\$(BARCH)-windows</filename>.
+        Headers are read from <filename>include</filename> (or
+        <filename>include/libxml2</filename> for libxml2). Release libraries
+        and DLLs are read from <filename>lib</filename> and
+        <filename>bin</filename>; debug builds use
+        <filename>debug/lib</filename> and <filename>debug/bin</filename>.
        </para></listitem>
      </varlistentry>
-     
-     <varlistentry>
-      <term><literal>HAVE_LIBXML2</literal>,
-       <literal>LIBXML2_DIR</literal></term>
-      <listitem>
-       <para>
-	If <literal>HAVE_LIBXML2</literal> is set to 1, the proxy is compiled
-	with XML support. In this configuration, set 
-	<literal>LIBXML2_DIR</literal> to the 
-	<ulink url="&url.libxml2;">libxml2</ulink> source directory
-	and
-	<literal>ZLIB_DIR</literal> to the zlib directory.
-       </para>
-       
-       <note>
-	<para>
-	 YAZ++ is not using ZLIB. But libxml2 is.
-	</para>
-       </note>
-      </listitem>
+     <varlistentry><term><literal>HAVE_ICONV</literal>,
+       <literal>HAVE_LIBXML2</literal>, <literal>HAVE_LIBXSLT</literal></term>
+      <listitem><para>
+        Enable iconv, XML, and XSLT support respectively. All default to 1.
+        XSLT support requires XML support. libxml2 also requires the
+        vcpkg iconv and zlib runtime DLLs.
+       </para></listitem>
      </varlistentry>
-     
     </variablelist>
    </para>
    <para>
-    When satisfied with the settings in the makefile, type
+    Build the proxy with:
     <screen>
      nmake
     </screen>
-   </para>
-   <tip>
-    <para>
-     If the <filename>nmake</filename> command is not found on your system
-     you probably haven't defined the environment variables required to
-     use that tool. To fix that, find and run the batch file
-     <filename>vcvars32.bat</filename>. You need to run it from within
-     the command prompt or set the environment variables "globally";
-     otherwise it doesn't work.
-    </para>
-   </tip>
-   <para>
-    If you wish to recompile YAZ++ - for example if you modify
-    settings in the <filename>makefile</filename> you can delete
-    object files, etc by running.
+    For example, to use vcpkg installed in another directory:
     <screen>
-     nmake clean
+     nmake "ICONV_DIR=D:\vcpkg\installed\x64-windows" "LIBXML2_DIR=D:\vcpkg\installed\x64-windows" "LIBXSLT_DIR=D:\vcpkg\installed\x64-windows"
+    </screen>
+    To remove generated binaries and object files before rebuilding,
+    for example after changing makefile settings, run
+    <command>nmake clean</command>.
+   </para>
+   <para>
+    Successful compilation produces <filename>bin/yazproxy2.dll</filename>,
+    its import library <filename>lib/yazproxy2.lib</filename>, and the
+    console application <filename>bin/yazproxy.exe</filename>. Required
+    YAZ, YAZ++, and vcpkg runtime DLLs are copied to
+    <filename>bin</filename>. Check that the program starts with:
+    <screen>
+     ..\bin\yazproxy.exe -V
     </screen>
    </para>
-   <para>
-    The following files are generated upon successful compilation:
-    
-    <variablelist>
-     <varlistentry><term><filename>bin/yazproxy.dll</filename></term>
-      <listitem><para>
-	YAZ proxy DLL.
-       </para></listitem></varlistentry>
-     
-     <varlistentry><term><filename>lib/yazproxy.lib</filename></term>
-      <listitem><para>
-	Import library for <filename>yazproxy.dll</filename>.
-       </para></listitem></varlistentry>
-     
-     <varlistentry><term><filename>bin/yazproxy.exe</filename></term>
-      <listitem><para>
-	YAZ proxy. It's a WIN32 console application.
-       </para></listitem></varlistentry>
-     
-    </variablelist>
-    
-   </para>
-   
   </section>
  </chapter>
  <!-- Keep this comment at the end of the file
