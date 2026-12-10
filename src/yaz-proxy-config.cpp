@@ -479,11 +479,11 @@ int Yaz_ProxyConfig::check_is_defined_database(const char *name, const char *db)
 #if YAZ_HAVE_XSLT
     xmlNodePtr ptr;
     struct _xmlAttr *attr;
-    
+
     ptr = m_cp->find_target_node(name);
-        
+
     if (ptr)
-    {    
+    {
         for (attr = ptr->properties; attr; attr = attr->next)
         {
             if (attr->children && attr->children->type == XML_TEXT_NODE) {
@@ -492,7 +492,7 @@ int Yaz_ProxyConfig::check_is_defined_database(const char *name, const char *db)
                 {
                     return 1;
                 }
-            }                        
+            }
         }
     }
 #endif

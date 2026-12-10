@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <fcntl.h>
+#include <set>
 
 #include <yaz/srw.h>
 #include <yaz/marcdisp.h>
@@ -46,6 +47,9 @@
 #endif
 
 using namespace yazpp_1;
+
+// Keep opt-in state outside Yaz_Proxy to preserve its public ABI.
+static std::set<const Yaz_Proxy *> database_validation_proxies;
 
 #ifdef _WIN32
 #define strncasecmp _strnicmp
@@ -297,6 +301,7 @@ void Yaz_Proxy::inc_ref()
 
 Yaz_Proxy::~Yaz_Proxy()
 {
+    database_validation_proxies.erase(this);
     yaz_log(YLOG_LOG, "%sClosed %d/%d sent/recv bytes total", m_session_str,
             m_bytes_sent, m_bytes_recv);
     nmem_destroy(m_initRequest_mem);
@@ -2691,10 +2696,13 @@ int Yaz_Proxy::handle_global_authentication(Z_APDU *apdu)
 
 Z_APDU *Yaz_Proxy::handle_database_validation(Z_APDU *apdu)
 {
+    if (*option("validate", 0) == '0')
+        return apdu;
+
     Yaz_ProxyConfig *cfg = check_reconfigure();
 
     if (cfg && apdu->which == Z_APDU_searchRequest)
-    {        
+    {
         Z_SearchRequest *sr = apdu->u.searchRequest;
 
         for (int i = 0; i < sr->num_databaseNames; i++) {
@@ -2711,7 +2719,7 @@ Z_APDU *Yaz_Proxy::handle_database_validation(Z_APDU *apdu)
 
                 return 0;
             }
-        }            
+        }
     }
 
     return apdu;
@@ -4095,6 +4103,19 @@ Yaz_ProxyClient::Yaz_ProxyClient(IPDU_Observable *the_PDU_Observable,
 
 const char *Yaz_Proxy::option(const char *name, const char *value)
 {
+    if (!strcmp(name, "validate"))
+    {
+        if (m_parent)
+            return m_parent->option(name, value);
+        if (value)
+        {
+            if (*value == '1')
+                database_validation_proxies.insert(this);
+            else
+                database_validation_proxies.erase(this);
+        }
+        return database_validation_proxies.count(this) ? "1" : "0";
+    }
     if (!strcmp (name, "optimize")) {
         if (value) {
             xfree(m_optimize);

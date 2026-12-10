@@ -47,7 +47,7 @@ void usage(char *prog)
     fprintf (stderr, "%s: [-a log] [-c config] [-D]\n"
              " [-i sec] [-l log] [-m num] [-n num] [-p pidfile]"
              " [-t target] [-T sec] [-u uid]\n"
-             " [-v level] [-X] [-V] @:port\n", prog);
+             " [-v level] [-X] [-V] [--validate] @:port\n", prog);
     exit (1);
 }
 
@@ -64,7 +64,7 @@ int args(Yaz_Proxy *proxy, int argc, char **argv)
     char *prog = argv[0];
     int ret;
 
-    while ((ret = options("o:a:Dt:v:c:u:i:m:l:T:p:n:VX",
+    while ((ret = options("o:a:Dt:v:c:u:i:m:l:T:p:n:VXd{validate}",
                           argv, argc, &arg)) != -2)
     {
         int err;
@@ -93,6 +93,9 @@ int args(Yaz_Proxy *proxy, int argc, char **argv)
                 fprintf(stderr, "Bad or missing file %s\n", arg);
                 exit(1);
             }
+            break;
+        case 'd':
+            proxy->option("validate", "1");
             break;
         case 'D':
             daemon_flags |= YAZ_DAEMON_FORK;
