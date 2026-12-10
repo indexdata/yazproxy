@@ -51,7 +51,7 @@ rm -fr ${RPM_BUILD_ROOT}
 
 %files
 %defattr(-,root,root)
-%doc README LICENSE
+%doc README.md LICENSE
 %{_bindir}/yazproxy
 %{_mandir}/man8/yazproxy.*
 %{_datadir}/yazproxy
