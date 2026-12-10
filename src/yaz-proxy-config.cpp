@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include <yaz/log.h>
+#include <yaz/snprintf.h>
 #include "proxyp.h"
 #include <yaz/oid_db.h>
 
@@ -406,18 +407,20 @@ int Yaz_ProxyConfigP::check_type_1_attributes(ODR odr, xmlNodePtr ptrl,
                 }
                 if (match_type && match_value)
                 {
-                    char addinfo_str[20];
+                    char addinfo_str[32];
                     if (!match_list(type, match_type))
                         continue;
 
                     *addinfo_str = '\0';
                     if (!strcmp(match_type, "*"))
-                        sprintf (addinfo_str, "%d", type);
+                        yaz_snprintf(addinfo_str, sizeof(addinfo_str),
+                                     "%d", type);
                     else if (value)
                     {
                         if (!match_list(*value, match_value))
                             continue;
-                        sprintf (addinfo_str, ODR_INT_PRINTF, *value);
+                        yaz_snprintf(addinfo_str, sizeof(addinfo_str),
+                                     ODR_INT_PRINTF, *value);
                     }
                     else
                         continue;

@@ -21,6 +21,7 @@
 #include <stdlib.h>
 
 #include <yaz/log.h>
+#include <yaz/snprintf.h>
 #include <yaz/options.h>
 #include <yaz/daemon.h>
 
@@ -182,11 +183,7 @@ static void proxy_xml_error_handler(void *ctx, const char *fmt, ...)
     va_list ap;
     va_start(ap, fmt);
 
-#ifdef WIN32
-    vsprintf(buf, fmt, ap);
-#else
-    vsnprintf(buf, sizeof(buf), fmt, ap);
-#endif
+    yaz_vsnprintf(buf, sizeof(buf), fmt, ap);
     yaz_log(YLOG_WARN, "%s: %s", (char*) ctx, buf);
 
     va_end (ap);
@@ -244,8 +241,6 @@ static void child_run(void *data)
 int main(int argc, char **argv)
 {
 #if YAZ_HAVE_XSLT
-    xmlInitMemory();
-
     LIBXML_TEST_VERSION
 #endif
     SocketManager mySocketManager;

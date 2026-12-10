@@ -10,6 +10,7 @@
 #include <yazproxy/module.h>
 
 #include <yaz/log.h>
+#include <yaz/snprintf.h>
 
 #include <time.h>
 
@@ -196,7 +197,9 @@ int my_authenticate(void *user_handle,
     time(&current_time);
     struct tm *local_time = localtime(&current_time);
     char current_date[10];
-    sprintf(current_date, "%04d%02d%02d", local_time->tm_year + 1900, local_time->tm_mon + 1, local_time->tm_mday);
+    yaz_snprintf(current_date, sizeof(current_date), "%04d%02d%02d",
+                 local_time->tm_year + 1900, local_time->tm_mon + 1,
+                 local_time->tm_mday);
 
     FILE *f = fopen(user_file, "r");
     if (!f)
