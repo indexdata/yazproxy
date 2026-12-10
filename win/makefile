@@ -186,7 +186,6 @@ COMMON_C_OPTIONS=          \
   $(LIBXML2_DEF)           \
   $(LIBXSLT_DEF)           \
   /D "_WINDOWS"            \
-  /D "WIN32"               \
   /D "HAVE_WCHAR_H=1"      \
   /Fo"$(OBJDIR)\\"         \
   /Fd"$(OBJDIR)\\" 

@@ -167,8 +167,7 @@ int args(Yaz_Proxy *proxy, int argc, char **argv)
 static Yaz_Proxy *static_yaz_proxy = 0;
 static void sighup_handler(int num)
 {
-#if WIN32
-#else
+#ifndef _WIN32
     signal(SIGHUP, sighup_handler);
 #endif
     if (static_yaz_proxy)
@@ -193,8 +192,7 @@ static void proxy_xml_error_handler(void *ctx, const char *fmt, ...)
 static void child_run(void *data)
 {
     SocketManager *m = (SocketManager *) data;
-#ifdef WIN32
-#else
+#ifndef _WIN32
     signal(SIGHUP, sighup_handler);
 #endif
 
@@ -206,8 +204,7 @@ static void child_run(void *data)
 #if YAZ_HAVE_EXSLT
     exsltRegisterAll();
 #endif
-#ifdef WIN32
-#else
+#ifndef _WIN32
     yaz_log(YLOG_LOG, "0 proxy pid=%ld", (long) getpid());
 #endif
     if (no_limit_files)
